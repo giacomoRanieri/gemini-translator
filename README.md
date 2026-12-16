@@ -27,6 +27,12 @@ Applicazione desktop macOS in stile sottotitoli (finestra piccola, semi-traspare
 
 3. Premi **Avvia** per iniziare a parlare e **Stop** per chiudere la sessione in modo pulito (svuotando gli ultimi frammenti di traduzione). Puoi trascinare la finestra ovunque sullo schermo.
 
+## Overlay sopra presentazioni a tutto schermo (macOS)
+
+La finestra usa activation policy `accessory`, livello `screen-saver`, `showInactive()` e `visibleOnFullScreen: true` per rimanere visibile in basso sopra presentazioni a tutto schermo (Chrome/Google Slides, PowerPoint, PDF, ecc.) senza uscire dal fullscreen o rubare il focus.
+
+> **Nota per Keynote:** se usi Keynote a tutto schermo e l'overlay non appare sopra le slide, abilita in Keynote *Impostazioni → Presentazione → Consenti a Mission Control, Dashboard e altri di utilizzare lo schermo*.
+
 ## Test
 
 ```bash

@@ -1,5 +1,5 @@
 const DEFAULT_MAX_LINE_CHARS = 74;
-const DEFAULT_MAX_HISTORY_LINES = 8;
+const DEFAULT_MAX_HISTORY_LINES = 20;
 
 /**
  * Normalize whitespace and punctuation spacing inside a single subtitle line.
@@ -46,13 +46,13 @@ function wrapLine(text, maxChars) {
 
 /**
  * Manages streaming translation transcript fragments into a clean, bounded
- * rolling 2-line subtitle window.
+ * rolling subtitle history.
  */
 export class SubtitleBuffer {
   /**
    * @param {object} [options]
    * @param {number} [options.maxLineChars=74]
-   * @param {number} [options.maxHistoryLines=8]
+   * @param {number} [options.maxHistoryLines=20]
    */
   constructor({ maxLineChars = DEFAULT_MAX_LINE_CHARS, maxHistoryLines = DEFAULT_MAX_HISTORY_LINES } = {}) {
     this.maxLineChars = maxLineChars;
@@ -66,7 +66,7 @@ export class SubtitleBuffer {
    * Append an incremental `outputTranscription.text` fragment.
    *
    * @param {string} fragment
-   * @returns {{ previousLine: string, currentLine: string, fullText: string }}
+   * @returns {{ lines: string[], previousLine: string, currentLine: string, fullText: string }}
    */
   appendFragment(fragment) {
     if (typeof fragment !== 'string' || fragment.length === 0) {
@@ -120,9 +120,9 @@ export class SubtitleBuffer {
   }
 
   /**
-   * Return the current 2-line rolling subtitle view and bounded full text.
+   * Return the rolling subtitle lines (oldest to newest) and bounded full text.
    *
-   * @returns {{ previousLine: string, currentLine: string, fullText: string }}
+   * @returns {{ lines: string[], previousLine: string, currentLine: string, fullText: string }}
    */
   getState() {
     const active = this._currentLine.trimEnd();
@@ -137,6 +137,7 @@ export class SubtitleBuffer {
     const boundedLines = allLines.slice(-this.maxHistoryLines);
 
     return {
+      lines: boundedLines,
       previousLine: active ? prev : boundedLines.slice(-2, -1)[0] ?? '',
       currentLine: active || boundedLines[boundedLines.length - 1] || '',
       fullText: boundedLines.join('\n'),

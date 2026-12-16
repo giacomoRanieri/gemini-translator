@@ -38,5 +38,22 @@ test('SubtitleBuffer wraps long lines and bounds history', () => {
   assert.ok(state.fullText.split('\n').length <= 3);
 
   buf.clear();
-  assert.deepEqual(buf.getState(), { previousLine: '', currentLine: '', fullText: '' });
+  assert.deepEqual(buf.getState(), { lines: [], previousLine: '', currentLine: '', fullText: '' });
+});
+
+test('SubtitleBuffer preserves 3+ chronological lines across turns with newest last', () => {
+  const buf = new SubtitleBuffer({ maxLineChars: 80, maxHistoryLines: 10 });
+  buf.appendFragment('First sentence.');
+  buf.markTurnComplete();
+  buf.appendFragment('Second sentence.');
+  buf.markTurnComplete();
+  const state = buf.appendFragment('Third sentence.');
+
+  assert.deepEqual(state.lines, [
+    'First sentence.',
+    'Second sentence.',
+    'Third sentence.',
+  ]);
+  assert.equal(state.previousLine, 'Second sentence.');
+  assert.equal(state.currentLine, 'Third sentence.');
 });

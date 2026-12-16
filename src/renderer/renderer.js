@@ -4,17 +4,20 @@ const levelFill = document.getElementById('level-fill');
 const startBtn = document.getElementById('start-btn');
 const stopBtn = document.getElementById('stop-btn');
 const closeBtn = document.getElementById('close-btn');
-const prevLineEl = document.getElementById('prev-line');
-const currLineEl = document.getElementById('curr-line');
+const subtitleViewport = document.getElementById('subtitle-viewport');
+const subtitleLinesEl = document.getElementById('subtitle-lines');
 const errorBanner = document.getElementById('error-banner');
 
 const PLACEHOLDER_TEXT = 'Premi Avvia e parla: i sottotitoli in inglese appariranno qui.';
+const LINE_SLOT_PX = 28;
 
 let audioContext = null;
 let mediaStream = null;
 let sourceNode = null;
 let workletNode = null;
 let isRunning = false;
+let lastSubtitleState = { lines: [] };
+let visibleLineCount = 3;
 
 function setError(message) {
   if (!message) {
@@ -48,20 +51,49 @@ function setUiStatus(status, detail) {
   }
 }
 
-function renderSubtitles({ previousLine, currentLine }) {
-  prevLineEl.textContent = previousLine || '';
-
-  if (currentLine) {
-    currLineEl.textContent = currentLine;
-    currLineEl.classList.remove('subtitle-placeholder');
-  } else if (!previousLine) {
-    currLineEl.textContent = PLACEHOLDER_TEXT;
-    currLineEl.classList.add('subtitle-placeholder');
-  } else {
-    currLineEl.textContent = '';
-    currLineEl.classList.remove('subtitle-placeholder');
-  }
+function computeVisibleLineCount() {
+  const availableHeight = Math.max(0, subtitleViewport.clientHeight - 4);
+  return Math.max(1, 1 + Math.floor(Math.max(0, availableHeight - LINE_SLOT_PX) / LINE_SLOT_PX));
 }
+
+function renderSubtitles(state) {
+  lastSubtitleState = state || { lines: [] };
+  const allLines = Array.isArray(lastSubtitleState.lines)
+    ? lastSubtitleState.lines
+    : [lastSubtitleState.previousLine, lastSubtitleState.currentLine].filter(Boolean);
+
+  subtitleLinesEl.replaceChildren();
+
+  if (allLines.length === 0) {
+    subtitleViewport.dataset.empty = 'true';
+    const placeholder = document.createElement('p');
+    placeholder.className = 'subtitle-line subtitle-placeholder';
+    placeholder.textContent = PLACEHOLDER_TEXT;
+    subtitleLinesEl.appendChild(placeholder);
+    return;
+  }
+
+  subtitleViewport.dataset.empty = 'false';
+  const visible = allLines.slice(-visibleLineCount);
+  visible.forEach((text, idx) => {
+    const lineEl = document.createElement('p');
+    const isLatest = idx === visible.length - 1;
+    lineEl.className = isLatest ? 'subtitle-line subtitle-curr' : 'subtitle-line subtitle-past';
+    lineEl.textContent = text;
+    subtitleLinesEl.appendChild(lineEl);
+  });
+}
+
+const resizeObserver = new ResizeObserver(() => {
+  const nextCount = computeVisibleLineCount();
+  if (nextCount !== visibleLineCount) {
+    visibleLineCount = nextCount;
+    renderSubtitles(lastSubtitleState);
+  }
+});
+resizeObserver.observe(subtitleViewport);
+visibleLineCount = computeVisibleLineCount();
+renderSubtitles(lastSubtitleState);
 
 async function stopAudioCapture() {
   if (workletNode) {

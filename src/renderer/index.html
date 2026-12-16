@@ -40,11 +40,12 @@
         </div>
       </header>
 
-      <section class="subtitle-viewport" aria-live="polite">
-        <p id="prev-line" class="subtitle-line subtitle-prev"></p>
-        <p id="curr-line" class="subtitle-line subtitle-curr subtitle-placeholder">
-          Premi Avvia e parla: i sottotitoli in inglese appariranno qui.
-        </p>
+      <section id="subtitle-viewport" class="subtitle-viewport" data-empty="true" aria-live="polite">
+        <div id="subtitle-lines" class="subtitle-lines">
+          <p class="subtitle-line subtitle-placeholder">
+            Premi Avvia e parla: i sottotitoli in inglese appariranno qui.
+          </p>
+        </div>
         <p id="error-banner" class="error-banner" hidden></p>
       </section>
     </main>

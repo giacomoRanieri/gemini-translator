@@ -22,20 +22,31 @@ function sendToRenderer(channel, payload) {
   }
 }
 
+function applyFullscreenOverlay(win) {
+  win.setFullScreenable(false);
+  win.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: true,
+    skipTransformProcessType: true,
+  });
+  win.setAlwaysOnTop(true, 'screen-saver', 1);
+}
+
 function createWindow() {
   const width = 720;
-  const height = 156;
-  const { workArea } = screen.getPrimaryDisplay();
-  const x = workArea.x + Math.round((workArea.width - width) / 2);
-  const y = workArea.y + workArea.height - height - 44;
+  const height = 148;
+  const { bounds } = screen.getPrimaryDisplay();
+  const x = bounds.x + Math.round((bounds.width - width) / 2);
+  const y = bounds.y + bounds.height - height - 28;
 
   mainWindow = new BrowserWindow({
     width,
     height,
     minWidth: 420,
-    minHeight: 112,
+    minHeight: 84,
     x,
     y,
+    skipTaskbar: true,
+    show: false,
     transparent: true,
     frame: false,
     hasShadow: false,
@@ -52,8 +63,16 @@ function createWindow() {
     },
   });
 
-  mainWindow.setAlwaysOnTop(true, 'floating');
-  mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  applyFullscreenOverlay(mainWindow);
+
+  mainWindow.once('ready-to-show', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return;
+    }
+    applyFullscreenOverlay(mainWindow);
+    mainWindow.showInactive();
+    mainWindow.moveTop();
+  });
 
   const smokeExitMs = Number(process.env.SMOKE_TEST_EXIT_MS || '0');
   if (smokeExitMs > 0) {
@@ -174,6 +193,13 @@ function setupIpc() {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === 'darwin') {
+    if (typeof app.setActivationPolicy === 'function') {
+      app.setActivationPolicy('accessory');
+    } else {
+      app.dock?.hide();
+    }
+  }
   setupPermissions();
   setupIpc();
   createWindow();
