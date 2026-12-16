@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gemini Live Translator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="subtitle-shell" data-status="idle">
+      <header class="control-bar">
+        <div class="status-group">
+          <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="status-label" class="status-label">Pronto</span>
+          <div class="level-track" aria-hidden="true">
+            <div id="level-fill" class="level-fill"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="start-btn" class="btn btn-start" type="button">
+            Avvia
+          </button>
+          <button id="stop-btn" class="btn btn-stop" type="button" disabled>
+            Stop
+          </button>
+          <button
+            id="close-btn"
+            class="btn-close"
+            type="button"
+            title="Chiudi"
+            aria-label="Chiudi finestra"
+          >
+            &times;
+          </button>
+        </div>
+      </header>
+
+      <section class="subtitle-viewport" aria-live="polite">
+        <p id="prev-line" class="subtitle-line subtitle-prev"></p>
+        <p id="curr-line" class="subtitle-line subtitle-curr subtitle-placeholder">
+          Premi Avvia e parla: i sottotitoli in inglese appariranno qui.
+        </p>
+        <p id="error-banner" class="error-banner" hidden></p>
+      </section>
+    </main>
+
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>
